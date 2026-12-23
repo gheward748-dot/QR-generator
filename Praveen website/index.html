@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f2">
+  <meta name="description" content="Create and download a custom QR code for your shop, menu, or payment link.">
+  <title>Shop QR — Make your shop one scan away</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1d2924;
+      --muted: #78827b;
+      --green: #266744;
+      --green-dark: #1d5438;
+      --line: #e8ebe5;
+      --paper: #fff;
+      --page: #f7f7f2;
+      --soft-green: #eef4ed;
+      --shadow: 0 24px 70px rgba(37, 58, 44, .09);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--page);
+      color: var(--ink);
+      font-family: "DM Sans", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+
+    .page-shell {
+      width: min(1120px, calc(100% - 48px));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(29, 41, 36, .08);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      color: var(--ink);
+      font: 800 17px "Manrope", sans-serif;
+      letter-spacing: -.5px;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      width: 35px;
+      height: 35px;
+      display: grid;
+      place-items: center;
+      border-radius: 11px;
+      background: var(--green);
+      color: #fff;
+    }
+
+    .brand-mark svg { width: 20px; height: 20px; }
+
+    .top-note {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, .88fr) minmax(420px, 1fr);
+      gap: clamp(42px, 8vw, 106px);
+      align-items: center;
+      padding: 82px 0 92px;
+    }
+
+    .intro { padding-bottom: 10px; }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.15px;
+      text-transform: uppercase;
+    }
+
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #7aac67;
+      box-shadow: 0 0 0 4px #e6efe2;
+    }
+
+    h1 {
+      max-width: 470px;
+      margin: 21px 0 19px;
+      font: 800 clamp(42px, 5vw, 62px)/1.08 "Manrope", sans-serif;
+      letter-spacing: -3.2px;
+    }
+
+    h1 span { color: var(--green); }
+
+    .intro-copy {
+      max-width: 430px;
+      margin: 0;
+      color: #68746d;
+      font-size: 16px;
+      line-height: 1.75;
+    }
+
+    .benefits {
+      display: grid;
+      gap: 15px;
+      margin: 34px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .benefits li {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      color: #48554e;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .check {
+      width: 21px;
+      height: 21px;
+      display: grid;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 50%;
+      background: #e8f0e5;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .generator-card {
+      overflow: hidden;
+      border: 1px solid rgba(29, 41, 36, .07);
+      border-radius: 20px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .card-heading {
+      padding: 27px 30px 22px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .card-heading h2 {
+      margin: 0 0 5px;
+      font: 700 19px "Manrope", sans-serif;
+      letter-spacing: -.45px;
+    }
+
+    .card-heading p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .card-body { padding: 24px 30px 29px; }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      margin-bottom: 22px;
+      padding: 4px;
+      border-radius: 10px;
+      background: #f2f5f1;
+    }
+
+    .mode-option {
+      position: relative;
+      display: grid;
+      min-height: 38px;
+      place-items: center;
+      border-radius: 7px;
+      color: #68746c;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .mode-option input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+    }
+
+    .mode-option:has(input:checked) {
+      background: #fff;
+      color: var(--green-dark);
+      box-shadow: 0 1px 3px rgba(29, 41, 36, .12);
+    }
+
+    .mode-option:has(input:focus-visible) { outline: 2px solid #6b9a79; outline-offset: 2px; }
+
+    .field-label {
+      display: block;
+      margin-bottom: 9px;
+      color: #35423b;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .input-wrap { position: relative; }
+
+    .input-wrap svg {
+      position: absolute;
+      top: 50%;
+      left: 14px;
+      width: 17px;
+      height: 17px;
+      transform: translateY(-50%);
+      color: #89948c;
+      pointer-events: none;
+    }
+
+    .shop-input {
+      width: 100%;
+      height: 48px;
+      padding: 0 14px 0 42px;
+      border: 1px solid #dfe4de;
+      border-radius: 9px;
+      outline: none;
+      background: #fff;
+      color: var(--ink);
+      font-size: 14px;
+      transition: border-color .18s, box-shadow .18s;
+    }
+
+    .shop-input::placeholder { color: #a0aaa2; }
+    .shop-input:focus { border-color: #6b9a79; box-shadow: 0 0 0 3px #edf4ed; }
+    .plain-input { padding-left: 14px; }
+
+    .hint {
+      margin: 8px 0 0;
+      color: #929b94;
+      font-size: 11px;
+    }
+
+    .payment-fields { display: grid; gap: 16px; }
+    .payment-hint { line-height: 1.55; }
+    [hidden] { display: none !important; }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 21px;
+    }
+
+    .option-label {
+      display: block;
+      margin-bottom: 9px;
+      color: #35423b;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .size-select {
+      width: 100%;
+      height: 42px;
+      padding: 0 11px;
+      border: 1px solid #dfe4de;
+      border-radius: 8px;
+      outline: none;
+      background: #fff;
+      color: #435047;
+      font-size: 13px;
+    }
+
+    .color-control {
+      height: 42px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 0 10px;
+      border: 1px solid #dfe4de;
+      border-radius: 8px;
+      color: #647068;
+      font-size: 12px;
+    }
+
+    input[type="color"] {
+      width: 23px;
+      height: 23px;
+      padding: 0;
+      overflow: hidden;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    input[type="color"]::-webkit-color-swatch { border: 1px solid rgba(0, 0, 0, .12); border-radius: 5px; }
+
+    .preview-area {
+      min-height: 249px;
+      display: grid;
+      place-items: center;
+      margin-top: 22px;
+      border: 1px dashed #dce5dc;
+      border-radius: 12px;
+      background: #fafbf8;
+    }
+
+    .empty-state {
+      display: grid;
+      justify-items: center;
+      gap: 11px;
+      color: #8d9990;
+      font-size: 12px;
+    }
+
+    .empty-icon {
+      width: 53px;
+      height: 53px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #e3eae2;
+      border-radius: 14px;
+      background: #fff;
+      color: #8ca494;
+    }
+
+    .empty-icon svg { width: 25px; height: 25px; }
+    #qr-output { display: none; line-height: 0; }
+    #qr-output img, #qr-output canvas { display: block; max-width: 100%; height: auto; }
+
+    .feedback {
+      min-height: 18px;
+      margin: 8px 0 0;
+      color: #a44336;
+      font-size: 12px;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin-top: 5px;
+    }
+
+    .download-button, .copy-button {
+      height: 47px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      border: 0;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: background .18s, transform .18s, opacity .18s;
+    }
+
+    .download-button {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .download-button:hover:not(:disabled) { background: var(--green-dark); transform: translateY(-1px); }
+    .download-button:disabled { cursor: not-allowed; opacity: .46; }
+
+    .copy-button {
+      padding: 0 15px;
+      border: 1px solid #dfe4de;
+      background: #fff;
+      color: #536057;
+    }
+
+    .copy-button:hover:not(:disabled) { background: #f7f9f6; }
+    .copy-button:disabled { cursor: not-allowed; opacity: .45; }
+    .download-button svg, .copy-button svg { width: 16px; height: 16px; }
+
+    footer {
+      padding: 19px 0 25px;
+      border-top: 1px solid rgba(29, 41, 36, .08);
+      color: #98a199;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    @media (max-width: 800px) {
+      .page-shell { width: min(560px, calc(100% - 36px)); }
+      .topbar { height: 70px; }
+      main { grid-template-columns: 1fr; gap: 35px; padding: 54px 0 64px; }
+      .intro { padding: 0; }
+      h1 { max-width: 530px; margin-top: 17px; font-size: clamp(42px, 9vw, 56px); }
+      .intro-copy { max-width: 500px; }
+      .benefits { grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 23px; }
+    }
+
+    @media (max-width: 480px) {
+      .page-shell { width: calc(100% - 32px); }
+      .top-note { font-size: 11px; }
+      main { padding-top: 43px; }
+      h1 { letter-spacing: -2.2px; }
+      .benefits { grid-template-columns: 1fr; }
+      .card-heading { padding: 23px 21px 19px; }
+      .card-body { padding: 21px; }
+      .preview-area { min-height: 225px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Shop QR home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v6h-2zM14 18h2v2h-2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6.5 6.5h1v1h-1zM16.5 6.5h1v1h-1zM6.5 16.5h1v1h-1z" fill="currentColor"/></svg>
+        </span>
+        Shop QR
+      </a>
+      <span class="top-note">A little scan. A lot more business.</span>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> Made for small business</div>
+        <h1 id="page-title">Your shop,<br><span>one scan away.</span></h1>
+        <p class="intro-copy">Make it easy for customers to find your shop, browse your menu, or pay you. Create a QR code in seconds, then print it anywhere.</p>
+        <ul class="benefits">
+          <li><span class="check" aria-hidden="true">✓</span> Free to create and download</li>
+          <li><span class="check" aria-hidden="true">✓</span> Your link stays yours</li>
+          <li><span class="check" aria-hidden="true">✓</span> Print-ready, high-resolution PNG</li>
+        </ul>
+      </section>
+
+      <section class="generator-card" aria-labelledby="generator-title">
+        <div class="card-heading">
+          <h2 id="generator-title">Create your shop QR</h2>
+          <p>Share your shop link or make paying easy.</p>
+        </div>
+        <div class="card-body">
+          <div class="mode-switch" role="radiogroup" aria-label="QR code type">
+            <label class="mode-option"><input type="radio" name="qr-mode" value="link" checked><span>Shop link</span></label>
+            <label class="mode-option"><input type="radio" name="qr-mode" value="payment"><span>Fixed payment</span></label>
+          </div>
+          <div id="link-fields">
+            <label class="field-label" for="shop-link">Your shop link or text</label>
+            <div class="input-wrap">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 13.5a4 4 0 0 0 5.66 0l3-3A4 4 0 0 0 13 4.84l-1.72 1.72M14 10.5a4 4 0 0 0-5.66 0l-3 3A4 4 0 0 0 11 19.16l1.72-1.72" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <input id="shop-link" class="shop-input" type="text" inputmode="url" autocomplete="url" placeholder="https://yourshop.com" maxlength="2000" aria-describedby="link-hint feedback">
+            </div>
+            <p class="hint" id="link-hint">Use your website, online menu, social page, or payment link.</p>
+          </div>
+          <div class="payment-fields" id="payment-fields" hidden>
+            <div>
+              <label class="field-label" for="upi-id">Your UPI ID</label>
+              <input id="upi-id" class="shop-input plain-input" type="text" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yourname@bank" maxlength="320" aria-describedby="payment-hint feedback">
+            </div>
+            <div>
+              <label class="field-label" for="payee-name">Shop or payee name</label>
+              <input id="payee-name" class="shop-input plain-input" type="text" autocomplete="organization" placeholder="Your shop name" maxlength="80" aria-describedby="payment-hint feedback">
+            </div>
+            <div>
+              <label class="field-label" for="payment-amount">Fixed amount (INR)</label>
+              <input id="payment-amount" class="shop-input plain-input" type="number" inputmode="decimal" min="0.01" max="999999999.99" step="0.01" placeholder="250.00" aria-describedby="payment-hint feedback">
+            </div>
+            <p class="hint payment-hint" id="payment-hint">The amount is prefilled in the customer's UPI app, but may be editable. Always verify payment in your account.</p>
+          </div>
+
+          <div class="options">
+            <div>
+              <label class="option-label" for="qr-size">Print size</label>
+              <select id="qr-size" class="size-select">
+                <option value="256">Standard · 256 px</option>
+                <option value="384">Large · 384 px</option>
+                <option value="512">Extra large · 512 px</option>
+              </select>
+            </div>
+            <div>
+              <span class="option-label">QR color</span>
+              <label class="color-control" for="qr-color">
+                <input id="qr-color" type="color" value="#1d5438" aria-label="Choose QR code color">
+                <span>Pick a color</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="preview-area" aria-label="QR code preview">
+            <div class="empty-state" id="empty-state">
+              <span class="empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v6h-2zM14 18h2v2h-2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+              </span>
+              Your QR code will appear here
+            </div>
+            <div id="qr-output" aria-live="polite"></div>
+          </div>
+          <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+
+          <div class="actions">
+            <button class="download-button" id="download-button" type="button" disabled>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Download PNG
+            </button>
+            <button class="copy-button" id="copy-button" type="button" disabled>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-width="1.7"/></svg>
+              Copy QR content
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>Your QR code is created in your browser. Your details aren't stored.</footer>
+  </div>
+
+  <script>
+    (function () {
+      var linkInput = document.getElementById("shop-link");
+      var upiInput = document.getElementById("upi-id");
+      var payeeInput = document.getElementById("payee-name");
+      var amountInput = document.getElementById("payment-amount");
+      var linkFields = document.getElementById("link-fields");
+      var paymentFields = document.getElementById("payment-fields");
+      var modeInputs = document.querySelectorAll('input[name="qr-mode"]');
+      var sizeSelect = document.getElementById("qr-size");
+      var colorInput = document.getElementById("qr-color");
+      var output = document.getElementById("qr-output");
+      var emptyState = document.getElementById("empty-state");
+      var feedback = document.getElementById("feedback");
+      var downloadButton = document.getElementById("download-button");
+      var copyButton = document.getElementById("copy-button");
+      var latestValue = "";
+      var latestMode = "link";
+
+      function getMode() {
+        var selectedMode = document.querySelector('input[name="qr-mode"]:checked');
+        return selectedMode ? selectedMode.value : "link";
+      }
+
+      function getQrValue() {
+        if (getMode() === "link") {
+          var link = linkInput.value.trim();
+          return { value: link, error: "" };
+        }
+
+        var upiId = upiInput.value.trim();
+        var payeeName = payeeInput.value.trim();
+        var amountText = amountInput.value.trim();
+        if (!upiId && !payeeName && !amountText) return { value: "", error: "" };
+        if (!/^[^@\s]{1,256}@[A-Za-z0-9.-]{1,64}$/.test(upiId)) {
+          return { value: "", error: "Enter a valid UPI ID, for example yourname@bank." };
+        }
+        if (!payeeName) return { value: "", error: "Enter the shop or payee name." };
+        if (payeeName.length > 80) return { value: "", error: "Use a shop name under 80 characters." };
+
+        if (!amountText) return { value: "", error: "Enter a payment amount." };
+        if (!/^\d+(?:\.\d{1,2})?$/.test(amountText)) {
+          return { value: "", error: "Enter an amount with no more than two decimal places." };
+        }
+        var amount = Number(amountText);
+        if (!amountText || !Number.isFinite(amount) || amount <= 0 || amount > 999999999.99) {
+          return { value: "", error: "Enter an amount greater than ₹0 and no more than ₹999,999,999.99." };
+        }
+
+        var paymentDetails = new URLSearchParams();
+        paymentDetails.set("pa", upiId);
+        paymentDetails.set("pn", payeeName);
+        paymentDetails.set("am", amount.toFixed(2));
+        paymentDetails.set("cu", "INR");
+        return { value: "upi://pay?" + paymentDetails.toString(), error: "" };
+      }
+
+      function setReady(ready) {
+        downloadButton.disabled = !ready;
+        copyButton.disabled = !ready;
+      }
+
+      function makeQr() {
+        var result = getQrValue();
+        var value = result.value;
+        latestValue = "";
+        output.innerHTML = "";
+        feedback.textContent = "";
+        feedback.style.color = "";
+        setReady(false);
+
+        if (result.error) {
+          feedback.textContent = result.error;
+          output.style.display = "none";
+          emptyState.style.display = "grid";
+          return;
+        }
+
+        if (!value) {
+          output.style.display = "none";
+          emptyState.style.display = "grid";
+          return;
+        }
+
+        if (value.length > 2000) {
+          feedback.textContent = "Please use a link or text under 2,000 characters.";
+          output.style.display = "none";
+          emptyState.style.display = "grid";
+          return;
+        }
+
+        if (typeof QRCode === "undefined") {
+          feedback.textContent = "QR code generator couldn't load. Check your internet connection and refresh.";
+          output.style.display = "none";
+          emptyState.style.display = "grid";
+          return;
+        }
+
+        var size = Number(sizeSelect.value);
+        try {
+          new QRCode(output, {
+            text: value,
+            width: size,
+            height: size,
+            colorDark: colorInput.value,
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H
+          });
+          output.style.display = "block";
+          emptyState.style.display = "none";
+          latestValue = value;
+          latestMode = getMode();
+          setReady(true);
+        } catch (error) {
+          feedback.textContent = "This content couldn't be turned into a QR code. Try a shorter link or text.";
+          output.style.display = "none";
+          emptyState.style.display = "grid";
+        }
+      }
+
+      function getQrDataUrl() {
+        var canvas = output.querySelector("canvas");
+        if (canvas) return canvas.toDataURL("image/png");
+
+        var image = output.querySelector("img");
+        if (image && image.src) return image.src;
+        throw new Error("The QR image is not ready yet.");
+      }
+
+      linkInput.addEventListener("input", makeQr);
+      upiInput.addEventListener("input", makeQr);
+      payeeInput.addEventListener("input", makeQr);
+      amountInput.addEventListener("input", makeQr);
+      sizeSelect.addEventListener("change", makeQr);
+      colorInput.addEventListener("input", makeQr);
+      modeInputs.forEach(function (modeInput) {
+        modeInput.addEventListener("change", function () {
+          var paymentMode = getMode() === "payment";
+          linkFields.hidden = paymentMode;
+          paymentFields.hidden = !paymentMode;
+          makeQr();
+        });
+      });
+
+      downloadButton.addEventListener("click", function () {
+        if (!latestValue) return;
+        try {
+          var link = document.createElement("a");
+          link.href = getQrDataUrl();
+          link.download = latestMode === "payment" ? "shop-payment-qr-code.png" : "shop-qr-code.png";
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+        } catch (error) {
+          feedback.textContent = "Couldn't prepare the download. Please try again.";
+        }
+      });
+
+      copyButton.addEventListener("click", async function () {
+        if (!latestValue) return;
+        try {
+          await navigator.clipboard.writeText(latestValue);
+          feedback.style.color = "#266744";
+          feedback.textContent = latestMode === "payment" ? "UPI payment details copied." : "Link copied to clipboard.";
+        } catch (error) {
+          feedback.style.color = "#a44336";
+          feedback.textContent = "Couldn't copy. Please try again or copy the content manually.";
+        }
+      });
+
+      linkInput.addEventListener("input", function () {
+        feedback.style.color = "";
+      });
+    }());
+  </script>
+</body>
+</html>
